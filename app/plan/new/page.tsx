@@ -23,10 +23,13 @@ export default function NewPlanPage() {
   const effectiveDays = useCustom ? parseInt(customDays) || 365 : totalDays;
   const chaptersPerDay = Math.ceil(1189 / effectiveDays);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (effectiveDays <= 0) return;
-    createPlan(name, effectiveDays, startDate);
+    if (effectiveDays <= 0 || submitting) return;
+    setSubmitting(true);
+    await createPlan(name, effectiveDays, startDate);
     router.push('/');
   };
 
@@ -114,7 +117,7 @@ export default function NewPlanPage() {
           type="submit"
           className="w-full bg-blue-600 text-white py-4 rounded-xl font-medium text-lg hover:bg-blue-700 transition"
         >
-          플랜 시작하기
+          {submitting ? '생성 중...' : '플랜 시작하기'}
         </button>
       </form>
     </div>

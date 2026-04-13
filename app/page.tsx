@@ -1,16 +1,15 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePlan } from '@/providers/plan-provider';
 
 export default function Home() {
-  const [mounted, setMounted] = useState(false);
-  const { plan, todayEntries, todayDay, progressPercentage, streak, toggleComplete, isEntryCompleted } = usePlan();
+  const {
+    plan, inviteCode, todayEntries, todayDay,
+    progressPercentage, streak, toggleComplete, isEntryCompleted, loading
+  } = usePlan();
 
-  useEffect(() => { setMounted(true); }, []);
-
-  if (!mounted) {
+  if (loading) {
     return <div className="flex items-center justify-center min-h-[60vh]"><p className="text-gray-400">로딩 중...</p></div>;
   }
 
@@ -19,12 +18,20 @@ export default function Home() {
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
         <h1 className="text-2xl font-bold text-gray-900 mb-2">성경 통독 트래커</h1>
         <p className="text-gray-600 mb-8">매일 성경을 읽고 진행상황을 추적하세요</p>
-        <Link
-          href="/plan/new"
-          className="bg-blue-600 text-white px-6 py-3 rounded-xl font-medium text-lg hover:bg-blue-700 transition"
-        >
-          통독 플랜 만들기
-        </Link>
+        <div className="space-y-3 w-full max-w-xs">
+          <Link
+            href="/plan/new"
+            className="block bg-blue-600 text-white px-6 py-3 rounded-xl font-medium text-lg hover:bg-blue-700 transition text-center"
+          >
+            통독 플랜 만들기
+          </Link>
+          <Link
+            href="/group/join"
+            className="block border border-gray-300 text-gray-700 px-6 py-3 rounded-xl font-medium hover:bg-gray-50 transition text-center"
+          >
+            초대 코드로 참여하기
+          </Link>
+        </div>
       </div>
     );
   }
@@ -36,15 +43,29 @@ export default function Home() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-xl font-bold text-gray-900">{plan.name}</h1>
-        <p className="text-sm text-gray-500">
-          {todayDay > 0 && todayDay <= totalDaysInPlan
-            ? `${todayDay}일차 / ${totalDaysInPlan}일`
-            : todayDay <= 0
-            ? '아직 시작 전이에요'
-            : '통독 완료!'}
-        </p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-xl font-bold text-gray-900">{plan.name}</h1>
+          <p className="text-sm text-gray-500">
+            {todayDay > 0 && todayDay <= totalDaysInPlan
+              ? `${todayDay}일차 / ${totalDaysInPlan}일`
+              : todayDay <= 0
+              ? '아직 시작 전이에요'
+              : '통독 완료!'}
+          </p>
+        </div>
+        {inviteCode && (
+          <button
+            onClick={() => {
+              navigator.clipboard.writeText(inviteCode);
+              alert(`초대 코드가 복사되었습니다: ${inviteCode}`);
+            }}
+            className="text-xs bg-blue-100 text-blue-700 px-3 py-1.5 rounded-lg font-mono font-bold"
+            title="클릭하여 복사"
+          >
+            {inviteCode}
+          </button>
+        )}
       </div>
 
       {/* Progress Ring */}
